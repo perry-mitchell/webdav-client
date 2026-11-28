@@ -86,7 +86,6 @@
     "minimatch": "11.0.3",
     "nested-property": "^4.0.0",
     "node-fetch": "^3.3.2",
-    "path-posix": "^1.0.0",
     "url-join": "^5.0.0",
     "url-parse": "^1.5.10"
   },

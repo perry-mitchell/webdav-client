@@ -1,5 +1,5 @@
 import { Layerr } from "layerr";
-import path from "path-posix";
+import { dirname } from "./posixPath.js";
 
 const SEP_PATH_POSIX = "__PATH_SEPARATOR_POSIX__";
 const SEP_PATH_WINDOWS = "__PATH_SEPARATOR_WINDOWS__";
@@ -20,7 +20,7 @@ export function getAllDirectories(directory: string): Array<string> {
     const output: Array<string> = [];
     do {
         output.push(currentPath);
-        currentPath = path.dirname(currentPath);
+        currentPath = dirname(currentPath);
     } while (currentPath && currentPath !== "/");
     return output;
 }
