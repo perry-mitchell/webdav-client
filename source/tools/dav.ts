@@ -1,6 +1,5 @@
-import path from "path-posix";
+import { basename } from "./posixPath.js";
 import { XMLParser } from "fast-xml-parser";
-// @ts-expect-error Types declare default export but runtime provides named export
 import { EntityDecoder } from "@nodable/entities";
 import nestedProp from "nested-property";
 import { encodePath, normalisePath } from "./path.js";
@@ -468,7 +467,7 @@ export function prepareFileFromProps(
             : "file";
     const stat: FileStat = {
         filename,
-        basename: path.basename(filename),
+        basename: basename(filename),
         lastmod: lastMod,
         size: parseInt(rawSize, 10),
         type,
