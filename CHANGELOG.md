@@ -1,5 +1,16 @@
 # WebDAV-Client changelog
 
+## v5.12.0
+_2026-12-03_
+
+ * [#415](https://github.com/perry-mitchell/webdav-client/pull/415) Export `displaynameTagParser`
+ * [#423](https://github.com/perry-mitchell/webdav-client/pull/423) Deprecate `progress` options
+ * [#422](https://github.com/perry-mitchell/webdav-client/pull/422) `minimatch` pinned to v11, addressing CVE-2026-118764
+ * **Bugfixes**:
+   * [#418](https://github.com/perry-mitchell/webdav-client/pull/418) Keep reason phrase in stat errors
+   * [#421](https://github.com/perry-mitchell/webdav-client/pull/421) Throw on a 401 after Digest auth instead of returning it
+   * [#424](https://github.com/perry-mitchell/webdav-client/pull/424) Remove unguarded `process.cwd()` from the web bundle
+
 ## v5.11.0
 _2026-09-19_
 
