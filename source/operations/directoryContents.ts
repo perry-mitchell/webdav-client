@@ -1,4 +1,4 @@
-import pathPosix from "path-posix";
+import { join, relative } from "../tools/posixPath.js";
 import { joinURL, normaliseHREF } from "../tools/url.js";
 import { encodePath, makePathAbsolute, normalisePath } from "../tools/path.js";
 import { parseXML, prepareFileFromProps } from "../tools/dav.js";
@@ -73,7 +73,7 @@ function getDirectoryFiles(
     isDetailed: boolean = false,
     includeSelf: boolean = false
 ): Array<FileStat> {
-    const serverBase = pathPosix.join(serverremoteBasePath, "/");
+    const serverBase = join(serverremoteBasePath, "/");
     // Extract the response items (directory contents)
     const {
         multistatus: { response: responseItems }
@@ -91,9 +91,7 @@ function getDirectoryFiles(
         const filename =
             serverBase === "/"
                 ? decodeURIComponent(normalisePath(href))
-                : normalisePath(
-                      pathPosix.relative(decodeURIComponent(serverBase), decodeURIComponent(href))
-                  );
+                : normalisePath(relative(decodeURIComponent(serverBase), decodeURIComponent(href)));
         return prepareFileFromProps(props, filename, isDetailed);
     });
 

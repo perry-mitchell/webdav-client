@@ -1,6 +1,5 @@
-import path from "path-posix";
+import { basename } from "./posixPath.js";
 import { XMLParser } from "fast-xml-parser";
-// @ts-expect-error Types declare default export but runtime provides named export
 import { EntityDecoder } from "@nodable/entities";
 import nestedProp from "nested-property";
 import { encodePath, normalisePath } from "./path.js";
@@ -468,7 +467,7 @@ export function prepareFileFromProps(
             : "file";
     const stat: FileStat = {
         filename,
-        basename: path.basename(filename),
+        basename: basename(filename),
         lastmod: lastMod,
         size: parseInt(rawSize, 10),
         type,
@@ -517,11 +516,13 @@ export function parseStat(
     } = responseItem;
 
     // As defined in https://tools.ietf.org/html/rfc2068#section-6.1
-    const [_, statusCodeStr, statusText] = statusLine.split(" ", 3);
+    // The reason phrase can be more than one word ("Not Found", "Too Early")
+    const [_, statusCodeStr, ...reasonPhrase] = statusLine.split(" ");
+    const statusText = reasonPhrase.join(" ");
     const statusCode = parseInt(statusCodeStr, 10);
     if (statusCode >= 400) {
         const err: WebDAVClientError = new Error(
-            `Invalid response: ${statusCode} ${statusText}`
+            `Invalid response: ${statusCode} ${statusText}`.trimEnd()
         ) as WebDAVClientError;
         err.status = statusCode;
         throw err;
