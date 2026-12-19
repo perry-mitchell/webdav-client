@@ -7,7 +7,7 @@ import { rimraf } from "rimraf";
 import copyDir from "copy-dir";
 import getPort from "get-port";
 import { getPatcher } from "../source/index.js";
-import { PASSWORD, USERNAME } from "./server/credentials.js";
+import { PASSWORD, UNICODE_PASSWORD, UNICODE_USERNAME, USERNAME } from "./server/credentials.js";
 
 export { createClient as createWebDAVClient } from "../source/index.js";
 export { type WebDAVServer, createWebDAVServer } from "./server/index.js";
@@ -16,6 +16,8 @@ export type FetchSpy = Mock<typeof fetch>;
 
 export const SERVER_PASSWORD = PASSWORD;
 export const SERVER_USERNAME = USERNAME;
+export const SERVER_UNICODE_PASSWORD = UNICODE_PASSWORD;
+export const SERVER_UNICODE_USERNAME = UNICODE_USERNAME;
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 

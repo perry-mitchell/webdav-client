@@ -35,6 +35,15 @@ describe("getFileDownloadLink", function () {
         expect(link).to.equal("https://user:pass@test.com/test/file.txt");
     });
 
+    it("generates authenticated links with non-ASCII credentials", function () {
+        const client = createWebDAVClient("https://test.com", {
+            username: "user",
+            password: "päss-пароль"
+        });
+        const link = client.getFileDownloadLink("/test/file.txt");
+        expect(link).to.equal("https://user:päss-пароль@test.com/test/file.txt");
+    });
+
     it("generates unauthenticated links", function () {
         const link = clientPub.getFileDownloadLink("/test/file.txt");
         expect(link).to.equal("http://test.com/test/file.txt");
