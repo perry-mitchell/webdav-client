@@ -1,5 +1,11 @@
 # WebDAV-Client changelog
 
+## v5.12.1
+_2026-12-22_
+
+ * **Bugfixes**
+   * [#427](https://github.com/perry-mitchell/webdav-client/pull/427) Guard requests against base-path traversal
+
 ## v5.12.0
 _2026-12-03_
 
