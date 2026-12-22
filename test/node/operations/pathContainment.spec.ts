@@ -1,3 +1,4 @@
+import { once } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createClient, getPatcher } from "../../../source/index.js";
 import { WebDAVClient } from "../../../source/types.js";
@@ -65,9 +66,9 @@ describe("operation path containment", () => {
 
     it("emits a read stream error without initiating a request", async () => {
         const stream = client.createReadStream("/../../secret.txt");
-        const { promise, resolve } = Promise.withResolvers<Error>();
-        stream.once("error", resolve);
-        const error = await promise;
+        const errorEvent = once(stream, "error");
+        const [error] = await errorEvent;
+        expect(error).toBeInstanceOf(Error);
         expect(error.message).toBe(ESCAPE_ERROR);
         expect(fetchMock).not.toHaveBeenCalled();
     });
