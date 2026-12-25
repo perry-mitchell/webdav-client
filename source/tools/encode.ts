@@ -12,7 +12,13 @@ export function decodeHTMLEntities(text: string): string {
 }
 
 export function fromBase64(text: string): string {
-    return decodeUTF8(base64.decode(text));
+    const bytes = base64.decode(text);
+    try {
+        return decodeUTF8(bytes);
+    } catch (err) {
+        // Not UTF-8: a header set by the caller (setHeaders) can still be Latin-1
+        return bytes;
+    }
 }
 
 export function toBase64(text: string): string {

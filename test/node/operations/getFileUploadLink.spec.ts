@@ -48,6 +48,18 @@ describe("getFileUploadLink", function () {
         );
     });
 
+    it("generates authenticated links when the header was set as Latin-1", function () {
+        const client = createWebDAVClient("https://test.com", {
+            username: "user",
+            password: "pass"
+        });
+        client.setHeaders({
+            Authorization: `Basic ${Buffer.from("user:päss", "latin1").toString("base64")}`
+        });
+        const link = client.getFileUploadLink("/test/file.txt");
+        expect(link).to.equal(`https://user:päss@test.com/test/file.txt${CONTENT_TYPE_SUFFIX}`);
+    });
+
     it("generates unauthenticated links", function () {
         const link = clientPub.getFileUploadLink("/test/file.txt");
         expect(link).to.equal(`http://test.com/test/file.txt${CONTENT_TYPE_SUFFIX}`);
