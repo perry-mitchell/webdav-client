@@ -1,3 +1,4 @@
+import { Server, createServer } from "node:http";
 import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -105,5 +106,63 @@ describe("createReadStream", function () {
 
         await streamToBuffer(stream);
         expect(status).to.equal(200);
+    });
+
+    describe("when the transfer does not complete", function () {
+        const CHUNK = Buffer.alloc(64 * 1024, "a");
+
+        let httpServer: Server, connectionClosed: Promise<void>, stream: Readable;
+
+        async function startServer(headers: Record<string, string>) {
+            const port = await nextPort();
+            connectionClosed = new Promise<void>(resolve => {
+                httpServer = createServer((req, res) => {
+                    req.socket.on("close", () => resolve());
+                    res.writeHead(200, headers);
+                    res.write(CHUNK);
+                });
+            });
+            await new Promise<void>(resolve => httpServer.listen(port, resolve));
+            client = createWebDAVClient(`http://localhost:${port}`);
+        }
+
+        afterEach(async function () {
+            stream.destroy();
+            httpServer.closeAllConnections();
+            await new Promise(resolve => httpServer.close(resolve));
+        });
+
+        it.each([
+            ["a content length", { "Content-Length": `${CHUNK.length * 2}` }],
+            ["chunked encoding", {}]
+        ])("emits an error if the connection is lost (%s)", async function (_, headers) {
+            await startServer(headers);
+            stream = client.createReadStream("/file.bin");
+            stream.once("data", () => httpServer.closeAllConnections());
+            await expect(streamToBuffer(stream)).rejects.toThrow();
+            expect(stream.destroyed).to.be.true;
+        });
+
+        it("emits an error if the request is aborted", async function () {
+            await startServer({});
+            const controller = new AbortController();
+            stream = client.createReadStream("/file.bin", { signal: controller.signal });
+            stream.once("data", () => controller.abort());
+            await expect(streamToBuffer(stream)).rejects.toMatchObject({ name: "AbortError" });
+        });
+
+        it("closes the connection if the stream is destroyed", async function () {
+            await startServer({});
+            stream = client.createReadStream("/file.bin");
+            stream.once("data", () => stream.destroy());
+            await connectionClosed;
+        });
+
+        it("closes the connection if the stream is destroyed before the response", async function () {
+            await startServer({});
+            stream = client.createReadStream("/file.bin");
+            stream.destroy();
+            await connectionClosed;
+        });
     });
 });

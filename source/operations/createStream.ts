@@ -25,7 +25,14 @@ export function createReadStream(
     const outStream = new PassThroughStream();
     getFileStream(context, filePath, options)
         .then(stream => {
-            stream.pipe(outStream);
+            if (outStream.destroyed) {
+                stream.destroy();
+                return;
+            }
+            // Unlike pipe(), pipeline() passes an error of the response on to
+            // the returned stream, and stops the download when that stream is
+            // destroyed
+            Stream.pipeline(stream, outStream, NOOP);
         })
         .catch(err => {
             outStream.emit("error", err);
