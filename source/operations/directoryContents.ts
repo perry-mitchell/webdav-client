@@ -1,4 +1,4 @@
-import { join, relative } from "../tools/posixPath.js";
+import { join, normalise, relative } from "../tools/posixPath.js";
 import { joinURL, normaliseHREF } from "../tools/url.js";
 import { encodePath, makePathAbsolute, normalisePath } from "../tools/path.js";
 import { parseXML, prepareFileFromProps } from "../tools/dav.js";
@@ -100,10 +100,9 @@ function getDirectoryFiles(
         return nodes;
     }
 
-    // Else, filter out the item pointing to the current directory (not needed)
+    // Else, filter out the item pointing to the current path (not needed)
+    const normalisedRequestPath = normalisePath(normalise(requestPath));
     return nodes.filter(
-        item =>
-            item.basename &&
-            (item.type === "file" || item.filename !== requestPath.replace(/\/$/, ""))
+        item => item.basename && normalisePath(normalise(item.filename)) !== normalisedRequestPath
     );
 }
