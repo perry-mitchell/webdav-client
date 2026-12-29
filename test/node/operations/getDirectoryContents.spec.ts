@@ -64,6 +64,42 @@ describe("getDirectoryContents", function () {
         });
     });
 
+    it("excludes base directory when path contains duplicate or dot segments (issue #407)", async function () {
+        for (const path of ["/sub1//", "//sub1", "/sub1/."]) {
+            const contents = await client.getDirectoryContents(path);
+            expect(contents.find(item => item.filename === "/sub1")).to.be.undefined;
+        }
+    });
+
+    it("excludes input path when returned item is classified as a file (issue #407)", async function () {
+        useRequestSpyWithFakeResponse(`<?xml version="1.0" encoding="utf-8"?>
+<d:multistatus xmlns:d="DAV:">
+    <d:response>
+        <d:href>/webdav/server/files/</d:href>
+        <d:propstat>
+            <d:prop>
+                <d:resourcetype/>
+            </d:prop>
+            <d:status>HTTP/1.1 200 OK</d:status>
+        </d:propstat>
+    </d:response>
+    <d:response>
+        <d:href>/webdav/server/files/doc.txt</d:href>
+        <d:propstat>
+            <d:prop>
+                <d:resourcetype/>
+                <d:getcontentlength>12</d:getcontentlength>
+            </d:prop>
+            <d:status>HTTP/1.1 200 OK</d:status>
+        </d:propstat>
+    </d:response>
+</d:multistatus>`);
+
+        const contents = await client.getDirectoryContents("/files");
+        expect(contents).to.have.lengthOf(1);
+        expect(contents[0].filename).to.equal("/files/doc.txt");
+    });
+
     it("returns only expected results when using trailing slash", function () {
         return client.getDirectoryContents("/webdav/").then(function (contents) {
             const items = contents.map(item => item.filename);
