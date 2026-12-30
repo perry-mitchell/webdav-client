@@ -205,6 +205,21 @@ describe("getDirectoryContents", function () {
         expect(requestOptions).to.have.property("headers").that.has.property("X-test", "test");
     });
 
+    it("allows specifying a custom request URL", async function () {
+        const customRequestSpy = useRequestSpyWithFakeResponse(
+            readFileSync(
+                new URL("../../responses/propfind-href-with-query.xml", import.meta.url)
+            ).toString()
+        );
+
+        await client.getDirectoryContents("/", {
+            url: "https://example.com/dav/?page=2"
+        });
+
+        const [url] = customRequestSpy.mock.calls[0].arguments;
+        expect(url).to.equal("https://example.com/dav/?page=2");
+    });
+
     describe("when using details: true", function () {
         it("returns data and headers properties", function () {
             return client.getDirectoryContents("/", { details: true }).then(function (details) {
