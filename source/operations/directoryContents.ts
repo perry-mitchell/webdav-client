@@ -34,7 +34,7 @@ export async function getDirectoryContents(
 ): Promise<Array<FileStat> | ResponseDataDetailed<Array<FileStat>>> {
     const requestOptions = prepareRequestOptions(
         {
-            url: joinURL(context.remoteURL, encodePath(remotePath), "/"),
+            url: options.url || joinURL(context.remoteURL, encodePath(remotePath), "/"),
             method: "PROPFIND",
             headers: {
                 Accept: "text/plain,application/xml",

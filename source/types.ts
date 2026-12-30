@@ -207,6 +207,7 @@ interface GetDirectoryContentsOptions extends WebDAVMethodOptions {
     deep?: boolean;
     glob?: string;
     includeSelf?: boolean;
+    url?: string;
 }
 
 export interface GetDirectoryContentsOptionsWithDetails extends GetDirectoryContentsOptions {
