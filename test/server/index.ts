@@ -1,7 +1,7 @@
 import path from "path";
 import { fileURLToPath } from "url";
 import { v2 as ws } from "webdav-server";
-import { PASSWORD, USERNAME } from "./credentials.js";
+import { PASSWORD, UNICODE_PASSWORD, UNICODE_USERNAME, USERNAME } from "./credentials.js";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -20,6 +20,7 @@ export function createServer(
     }
     const userManager = new ws.SimpleUserManager();
     const user = userManager.addUser(USERNAME, PASSWORD);
+    const unicodeUser = userManager.addUser(UNICODE_USERNAME, UNICODE_PASSWORD);
     let auth;
     switch (authType) {
         case "digest":
@@ -33,6 +34,7 @@ export function createServer(
     }
     const privilegeManager = new ws.SimplePathPrivilegeManager();
     privilegeManager.setRights(user, "/", ["all"]);
+    privilegeManager.setRights(unicodeUser, "/", ["all"]);
     const server = new ws.WebDAVServer({
         port,
         httpAuthentication: auth,

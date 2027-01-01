@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { createClient } from "../../dist/web/index.js";
 import { WebDAVClient } from "../../source/types.js";
-import { PASSWORD, WEB_PORT, USERNAME } from "../server/credentials.js";
+import {
+    PASSWORD,
+    UNICODE_PASSWORD,
+    UNICODE_USERNAME,
+    WEB_PORT,
+    USERNAME
+} from "../server/credentials.js";
 
 describe("getDirectoryContents", function () {
     let client: WebDAVClient;
@@ -18,6 +24,15 @@ describe("getDirectoryContents", function () {
             expect(contents).to.be.an("array");
             expect(contents[0]).to.be.an("object");
         });
+    });
+
+    it("returns an array of items when the password is not ASCII", async function () {
+        const unicodeClient = createClient(`http://localhost:${WEB_PORT}/webdav/server`, {
+            username: UNICODE_USERNAME,
+            password: UNICODE_PASSWORD
+        });
+        const contents = await unicodeClient.getDirectoryContents("/");
+        expect(contents).to.be.an("array").that.is.not.empty;
     });
 
     it("returns correct directory results", function () {
